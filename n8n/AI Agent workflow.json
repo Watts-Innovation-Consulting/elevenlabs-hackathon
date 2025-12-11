@@ -1,0 +1,3197 @@
+{
+  "name": "AI Agent workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -784,
+        -160
+      ],
+      "id": "a0390291-6794-4673-9a6a-5c3d3a5d9e4b",
+      "name": "Click ‘Execute workflow’ to run"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Summarize the conversation and send an email with the details.\n\nthis is the conversation:\nTranscript: {{ JSON.stringify($json.data) }}",
+        "options": {
+          "systemMessage": "="
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        48,
+        608
+      ],
+      "id": "084d56aa-d157-4964-9073-b36d9d9589c5",
+      "name": "AI Summary Agent",
+      "notesInFlow": true,
+      "notes": "Double-click to open"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "0fbb5c3b-21b8-4913-8734-c17d548d6f9a",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -752,
+        608
+      ],
+      "id": "a51fef30-2a10-46b1-a137-fbec570b0f1d",
+      "name": "Webhook",
+      "webhookId": "0fbb5c3b-21b8-4913-8734-c17d548d6f9a"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1120,
+        512
+      ],
+      "id": "e21a0bc8-7c28-46e9-a179-76cbf6779aba",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        0,
+        816
+      ],
+      "id": "4bb3c698-4813-41f0-ae50-999e3aca1a20",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "WxPQqglNmCPjpWfH",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "58525ccd-7d04-4654-b323-0af8814cfb71",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -752,
+        48
+      ],
+      "id": "9caeff54-030c-44af-bf9d-56d44ca3c4e5",
+      "name": "Webhook1",
+      "webhookId": "58525ccd-7d04-4654-b323-0af8814cfb71"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://maps.googleapis.com/maps/api/place/textsearch/json?query=veterinarian near {{ $json.body.location }}&key=AIzaSyAwLb1gMkPUmJMltQZ8SI7C247gmDia894&radius=5000&type=veterinary_care",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -336,
+        -96
+      ],
+      "id": "3b1ccdca-ecdf-4b63-804d-f3d984d90ed8",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -96
+      ],
+      "id": "a7787583-9822-43b5-a607-65059bf2ce18",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "opening_hours.open_now",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        80,
+        -96
+      ],
+      "id": "1cfe2a19-f802-493e-bbfe-c9eceb453c75",
+      "name": "Sort"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1120,
+        -48
+      ],
+      "id": "72868f30-f23b-404e-9062-21a9842525ff",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -224,
+        256
+      ],
+      "id": "c90bc7e8-d9d5-4184-9bf3-a2d889f12cf3",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        288,
+        -96
+      ],
+      "id": "075760d6-ecdc-4ea5-8037-2f6e5a77a964",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://maps.googleapis.com/maps/api/place/details/json?place_id={{ $json.place_id }}&fields=formatted_phone_number,opening_hours,website,international_phone_number&key=AIzaSyAwLb1gMkPUmJMltQZ8SI7C247gmDia894",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        496,
+        0
+      ],
+      "id": "4deff853-ba0f-49ba-af56-2303561fb092",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2bffb59e-1341-4d11-b816-a09bff6feae5",
+              "name": "=address",
+              "value": "={{ $('Loop Over Items').item.json.formatted_address }}",
+              "type": "string"
+            },
+            {
+              "id": "861d945a-5689-471a-b76d-f036180ab899",
+              "name": "=location",
+              "value": "={{ $('Loop Over Items').item.json.geometry.location }}",
+              "type": "object"
+            },
+            {
+              "id": "c4a068c6-c8e4-447f-a2cf-de9934cc57d2",
+              "name": "=name",
+              "value": "={{ $('Loop Over Items').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "f17386da-6323-4de6-9b32-d201bad7a9c7",
+              "name": "=place_id",
+              "value": "={{ $('Loop Over Items').item.json.place_id }}",
+              "type": "string"
+            },
+            {
+              "id": "4d87a7ab-c1f2-42f4-8241-892ff8bc8f05",
+              "name": "rating",
+              "value": "={{ $('Loop Over Items').item.json.rating }}",
+              "type": "number"
+            },
+            {
+              "id": "b8b59a2b-24af-4f75-8be8-37de1c8516d8",
+              "name": "formatted_phone_number",
+              "value": "={{ $json.result.formatted_phone_number }}",
+              "type": "string"
+            },
+            {
+              "id": "84e5c1a2-9f8a-4d49-8719-503a1968686b",
+              "name": "international_phone_number",
+              "value": "={{ $json.result.international_phone_number }}",
+              "type": "string"
+            },
+            {
+              "id": "58bca2f2-eb93-4147-89d2-870c2521b5c7",
+              "name": "opening_hours",
+              "value": "={{ $json.result.opening_hours }}",
+              "type": "object"
+            },
+            {
+              "id": "3df898ca-2734-4414-9f45-5d2f96b76554",
+              "name": "website",
+              "value": "={{ $json.result.website }}",
+              "type": "string"
+            },
+            {
+              "id": "9112f4f8-c94b-4249-a69a-e36b588371db",
+              "name": "maps_url",
+              "value": "={{ `https://www.google.com/maps/place/?q=place_id:${$('Loop Over Items').item.json.place_id}` }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        0
+      ],
+      "id": "f5dc54eb-5fe6-4b54-a3ea-b5bc4558d5fb",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "vets",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        800,
+        -160
+      ],
+      "id": "6b4edcd2-c54f-4e1f-ada4-6105b0e07695",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -608,
+        -96
+      ],
+      "id": "3f684216-8611-4e2e-97a9-f2eee3660a24",
+      "name": "$input"
+    },
+    {
+      "parameters": {
+        "sendTo": "andre.rodrigueslima@wattsinnovationconsulting.com",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        256,
+        832
+      ],
+      "id": "9f784af1-5fcf-45e2-90c3-65a2b136cc4c",
+      "name": "Send a message in Gmail",
+      "webhookId": "c648bb89-bda3-40e4-8e24-d7532a64b69a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rcG4k0M4kxDi3JFu",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.data.transcript",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        608
+      ],
+      "id": "4471a337-7357-43a0-b185-ef501146efe7",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "include": "specifiedFields",
+        "fieldsToInclude": "message, role",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        608
+      ],
+      "id": "93db9dd4-a2e7-4b03-99c4-4b39658e7004",
+      "name": "Aggregate1"
+    }
+  ],
+  "pinData": {
+    "Webhook1": [
+      {
+        "json": {
+          "headers": {
+            "host": "wattshackathon.app.n8n.cloud",
+            "user-agent": "ElevenLabs/1.0",
+            "content-length": "69",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "34.59.11.47",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "US",
+            "cf-ray": "9ac40d70c17ffa21-ORD",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "x-forwarded-for": "34.59.11.47, 172.70.130.155",
+            "x-forwarded-host": "wattshackathon.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-11-cb7f6dc87-xzb59",
+            "x-is-trusted": "yes",
+            "x-real-ip": "34.59.11.47"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "location": "117 Harcourt Parade, Roseberry, New South Wales, 2018"
+          },
+          "webhookUrl": "https://wattshackathon.app.n8n.cloud/webhook-test/58525ccd-7d04-4654-b323-0af8814cfb71",
+          "executionMode": "test"
+        }
+      }
+    ],
+    "Click ‘Execute workflow’ to run": [
+      {
+        "json": {
+          "headers": {
+            "host": "wattshackathon.app.n8n.cloud",
+            "user-agent": "ElevenLabs/1.0",
+            "content-length": "23",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "34.59.11.47",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "US",
+            "cf-ray": "9ac400703461cca3-ORD",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "x-forwarded-for": "34.59.11.47, 172.70.126.196",
+            "x-forwarded-host": "wattshackathon.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-11-cb7f6dc87-q7x9z",
+            "x-is-trusted": "yes",
+            "x-real-ip": "34.59.11.47"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "location": "50 Holt Street, Redfern"
+          },
+          "webhookUrl": "https://wattshackathon.app.n8n.cloud/webhook-test/58525ccd-7d04-4654-b323-0af8814cfb71",
+          "executionMode": "test"
+        }
+      }
+    ],
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "wattshackathon.app.n8n.cloud",
+            "user-agent": "ElevenLabs/1.0",
+            "content-length": "58108",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "34.59.11.47",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "US",
+            "cf-ray": "9ac40f58961a6093-ORD",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "elevenlabs-signature": "t=1765446439,v0=1cb2384d9ceb2f2d2f38d6440b1f0ba177fec54ad3692a3f0e7e62340f4c1f80",
+            "x-forwarded-for": "34.59.11.47, 172.69.6.181",
+            "x-forwarded-host": "wattshackathon.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-11-cb7f6dc87-q7x9z",
+            "x-is-trusted": "yes",
+            "x-real-ip": "34.59.11.47"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "type": "post_call_transcription",
+            "event_timestamp": 1765446439,
+            "data": {
+              "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+              "conversation_id": "conv_3501kc6carm0e3c9qyz1zyh33hze",
+              "status": "done",
+              "user_id": "y5H6uFV3aBX3vtHITNXEfKfkhxs2",
+              "branch_id": null,
+              "transcript": [
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "Hi, I'm here to help you get your pet the care they need. Tell me what's going on.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 0,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.3065032810000048
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "I live in Banksia get my the closest vet for me and my dog to go",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 6,
+                  "conversation_turn_metrics": null,
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "text"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": null,
+                  "multivoice_message": null,
+                  "tool_calls": [
+                    {
+                      "type": "webhook",
+                      "request_id": "GoogleMapsGetNearbyVetLocations_d622f9ef2b3f42c7a15827bc788969b2",
+                      "tool_name": "GoogleMapsGetNearbyVetLocations",
+                      "params_as_json": "{\"location\": \"Banksia\"}",
+                      "tool_has_been_called": true,
+                      "tool_details": {
+                        "type": "webhook",
+                        "method": "POST",
+                        "url": "https://wattshackathon.app.n8n.cloud/webhook-test/58525ccd-7d04-4654-b323-0af8814cfb71",
+                        "headers": {},
+                        "path_params": {},
+                        "query_params": {},
+                        "body": "{\"location\": \"Banksia\"}"
+                      }
+                    }
+                  ],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 7,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.7927137619999485
+                      },
+                      "convai_llm_tool_request_generation_latency": {
+                        "elapsed_time": 0.7935339719997501
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": null,
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [
+                    {
+                      "request_id": "GoogleMapsGetNearbyVetLocations_d622f9ef2b3f42c7a15827bc788969b2",
+                      "tool_name": "GoogleMapsGetNearbyVetLocations",
+                      "result_value": "",
+                      "is_error": false,
+                      "tool_has_been_called": true,
+                      "tool_latency_secs": 0.656141474999913,
+                      "dynamic_variable_updates": [],
+                      "type": "webhook"
+                    }
+                  ],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 7,
+                  "conversation_turn_metrics": null,
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "I understand you're looking for a vet in Banksia. Could you please provide the full suburb and state, or a postcode? This will help me...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 8,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.6263575190000665
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.5174261309998656
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 0.9854460560000007
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.21467143099971508
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 3292,
+                          "price": 0.0004938
+                        },
+                        "input_cache_read": {
+                          "tokens": 1676,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 51,
+                          "price": 0.0000306
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": true,
+                  "original_message": "I understand you're looking for a vet in Banksia. Could you please provide the full suburb and state, or a postcode? This will help me find the closest veterinary clinic for you and your dog.",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "I agree. Cool.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 14,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.10012293600038902
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "I understand...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 18,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.9156097549998776
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.9151822520002497
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 1.0156731450001644
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.41142548599964357
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 854,
+                          "price": 0.0001281
+                        },
+                        "input_cache_read": {
+                          "tokens": 1675,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 42,
+                          "price": 0.0000252
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": true,
+                  "original_message": "I understand. To help me find the closest vet for you, could you please provide the full suburb and state, or a postcode for Banksia? This will allow me to search for the most accurate locations.",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "I'm going to go to the inquiry",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 19,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.16790565000064817
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "Okay,...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 23,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 1.182713158000297
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 1.182160291999935
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 1.2417398699999467
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.39732667000043875
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 34,
+                          "price": 0.0000050999999999999995
+                        },
+                        "input_cache_read": {
+                          "tokens": 2507,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 56,
+                          "price": 0.000033600000000000004
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": true,
+                  "original_message": "Okay, I understand. To help you find the closest vet, I still need a more specific location. Could you please tell me the full suburb and state, or a postcode for Banksia? This will allow me to accurately search for nearby veterinary clinics for you and your dog.",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "Okay. How do I...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 24,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.11729805400045734
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "Please tell me what you would like to know or how I can help you.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 29,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.9156061530002262
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.9092201679995924
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 0.9155770630004554
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.2500875340001585
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 2549,
+                          "price": 0.00038234999999999994
+                        },
+                        "input_cache_read": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 16,
+                          "price": 0.0000096
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "Okay.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 37,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.13180284800000663
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "Okay. I'm here to help you with your pet's health concerns and get them ready for a vet visit. What can I help you with right now?",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 40,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 1.6342704329999833
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 1.6337799170005383
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 1.634252865000235
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.38128821200007224
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 2567,
+                          "price": 0.00038505
+                        },
+                        "input_cache_read": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 34,
+                          "price": 0.000020399999999999998
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "Okay, so we...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 48,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.16933423899990885
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "Okay, I'm listening. Please tell me what's happening with your...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 52,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.8297214180001902
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.8291788729993641
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 0.8867286220001915
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.3821153349999804
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 111,
+                          "price": 0.000016649999999999998
+                        },
+                        "input_cache_read": {
+                          "tokens": 2495,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 39,
+                          "price": 0.0000234
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": true,
+                  "original_message": "Okay, I'm listening. Please tell me what's happening with your pet or what you need assistance with. I'm here to help gather information and prepare for a vet visit.",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "So we've got this. So you can do a worded triage",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 56,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.23701812000035716
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "I can certainly help with a worded...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 63,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 1.3074351519999254
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 1.3070076560006783
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 1.3891605730004812
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.36217123700043885
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 144,
+                          "price": 0.000021599999999999996
+                        },
+                        "input_cache_read": {
+                          "tokens": 2493,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 57,
+                          "price": 0.0000342
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": true,
+                  "original_message": "I can certainly help with a worded triage. To do that, I need some more information about your pet. Could you please tell me your pet's name, species, breed, age, and sex? Then, please describe the symptoms you're observing and when they started.",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "or all-now. So we need to put the webhook into there. Yeah, it's our webhook as well. So that's the non-verbal telephony thing? Yeah, which is a virtual machine in battle. So I need to change that? Yeah you need to save it as an embedded one. You don't need to see... Do you remember like a web map that has an embedded thing that you were talking about? You want me to go for it? I'll have a look on my own. So shall I... Widget, the widget. Yeah, I think so. Embedded code here. Yeah.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 64,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.1247105559996271
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "I apologize, but I'm not equipped to handle technical discussions about webhooks, virtual machines, or embedded code. My purpose is to assist you with your pet's health concerns and help you prepare for a vet visit.\n...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 111,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.9854622329994527
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.98492649399941
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 1.165849201999663
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.35921045200029766
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 265,
+                          "price": 0.00003975
+                        },
+                        "input_cache_read": {
+                          "tokens": 2509,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 72,
+                          "price": 0.00004319999999999999
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": true,
+                  "original_message": "I apologize, but I'm not equipped to handle technical discussions about webhooks, virtual machines, or embedded code. My purpose is to assist you with your pet's health concerns and help you prepare for a vet visit.\n\nCould you please tell me about your pet and what symptoms they are experiencing? I'm here to help you with that.",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "Yeah, yeah, yeah. So I'll be in the end? Oh, nice! Yeah, nice on that!",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 124,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.265683208000155
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "I'm sorry, I'm having a little trouble understanding. Could you please tell me if you have any concerns about your...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 130,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 1.3637405620002028
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 1.3631838520004749
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 1.370967737000683
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.35574807900047745
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 334,
+                          "price": 0.0000501
+                        },
+                        "input_cache_read": {
+                          "tokens": 2513,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 51,
+                          "price": 0.0000306
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": true,
+                  "original_message": "I'm sorry, I'm having a little trouble understanding. Could you please tell me if you have any concerns about your pet's health that I can help you with? I'm here to assist with gathering information for a vet visit.",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "See you.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 136,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.18013587600034953
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "Okay, I understand. If you have any further concerns about your...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 141,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.9263575200002379
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.9259946370002581
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 0.9329704539995873
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.3834372170003917
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 366,
+                          "price": 0.0000549
+                        },
+                        "input_cache_read": {
+                          "tokens": 2511,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 37,
+                          "price": 0.0000222
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": true,
+                  "original_message": "Okay, I understand. If you have any further concerns about your pet or need assistance in the future, please don't hesitate to reach out. I'm here to help.",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "Yeah, I'm just saying we may get more details from Google API. So the list doesn't include phone numbers and content information, which you need. So you can look for items, get all the information you need, and then edit it.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 146,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.11590689900003781
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "I understand you're discussing the details we can get from the Google API. However, my main...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 168,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 1.560981730000094
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 1.5605815499993696
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 1.56096634000005
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.36463644500054215
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 429,
+                          "price": 0.00006434999999999999
+                        },
+                        "input_cache_read": {
+                          "tokens": 2514,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 49,
+                          "price": 0.0000294
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": true,
+                  "original_message": "I understand you're discussing the details we can get from the Google API. However, my main focus is on your pet's health. Could you please tell me about your pet and what symptoms they are experiencing so I can help you?",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "Well, so maybe complexity. And then where are you experiencing? You know, it would be simple. Okay. Yeah. Okay. Image up though. Right. That might be a bridge too far? Maybe yeah just let, let's try to get 11 labs at the end to being the website. Yeah. And then we go to that one.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 173,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.11805734999961714
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 208,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 1.0467631970004732
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 1.046359515000404
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 1.2894759529999646
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.33452472999942984
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": true,
+                  "original_message": "I apologize, but it sounds like you're discussing technical details about APIs and website development. My role is to help you with your pet's health concerns and prepare for a vet visit.\n\nAre you still needing assistance with your pet, or do you have any questions about their symptoms or what to do next?",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "Yeah, let me see if there are other studio.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 208,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.16313740300029167
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "It sounds like you...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 214,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.9645050139997693
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.9640912409995508
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 0.9644895789997463
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.3204223060001823
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 533,
+                          "price": 0.00007995
+                        },
+                        "input_cache_read": {
+                          "tokens": 2517,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 31,
+                          "price": 0.000018599999999999998
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": true,
+                  "original_message": "It sounds like you might be having a separate conversation. Are you still there, and do you have any questions for me about your pet's health?",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "No I don't know.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 215,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.1732326709998233
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "I'm sorry, I'm still having...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 220,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.9216539680001006
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.9213013700000374
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 0.9216410740000356
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.37734102200010966
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 550,
+                          "price": 0.0000825
+                        },
+                        "input_cache_read": {
+                          "tokens": 2512,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 28,
+                          "price": 0.000016800000000000002
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": true,
+                  "original_message": "I'm sorry, I'm still having trouble understanding. Could you please tell me about your pet? What symptoms are they experiencing?",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "So is that it is the widget. Yeah, it is a widget that we need to use. Yeah.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 221,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.10474279000027309
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "I apologize, but I'm not able to help with technical discussions...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 231,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 1.0969794439997713
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 1.0966156879994742
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 1.159178883000095
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.3135941330001515
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 585,
+                          "price": 0.00008775
+                        },
+                        "input_cache_read": {
+                          "tokens": 2510,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 48,
+                          "price": 0.0000288
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": true,
+                  "original_message": "I apologize, but I'm not able to help with technical discussions about widgets or APIs. My purpose is to assist you with your pet's health concerns. Do you have any questions about your pet that I can help you with?",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "Yeah, it's editing. Yes, I think it says it is. I said, can you change the Cornell functionality to have embedded 11 ladders agent with this snippet and put in that snippet? Which is the code? Is that something like that? Yeah. Yeah, this is the opinion. I got it from the. Cool, nice. You know, I got it from the machine report.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 234,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.1712684359999912
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "I...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 266,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 1.257910661999631
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 1.2575281990002622
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 1.4753906659998393
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.351771199999348
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": true,
+                  "original_message": "I apologize, but I'm a veterinary assistant designed to help with pet health concerns and prepare for vet visits. I'm not equipped to handle technical discussions about embedding code, widgets, or machine reports.\n\nIf you have any questions about your pet's health, I'd be happy to help.",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "What's it called again?",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 266,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.1261310970003251
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "I'm sorry, I'm not sure what you're referring to. Could you please tell me what \"it\" is that you're...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 272,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.8193694649999088
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.8189043760003187
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 0.8193504820001181
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.35577677200035396
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 689,
+                          "price": 0.00010334999999999999
+                        },
+                        "input_cache_read": {
+                          "tokens": 2513,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 34,
+                          "price": 0.000020399999999999998
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": true,
+                  "original_message": "I'm sorry, I'm not sure what you're referring to. Could you please tell me what \"it\" is that you're asking about?",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "um",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 278,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.14137199200013129
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "I'm here to help with your pet's health concerns. Could you please tell me about your pet and what's happening with them? I can help gather information for the vet clinic.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 284,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.9810125439998956
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.980595054999867
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 1.0883053249999648
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.3335414579996723
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 724,
+                          "price": 0.0001086
+                        },
+                        "input_cache_read": {
+                          "tokens": 2511,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 40,
+                          "price": 0.000024
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 300,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.14137199200013129
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "Are you still there?...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 301,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.9917752239998663
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.9913129549995574
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 1.006125656000222
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.19577786599984393
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 766,
+                          "price": 0.00011489999999999999
+                        },
+                        "input_cache_read": {
+                          "tokens": 2510,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 36,
+                          "price": 0.000021599999999999996
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": true,
+                  "original_message": "Are you still there? Please let me know if you have any questions about your pet's health or if you'd like to proceed with gathering information for a vet visit.",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "What's going on here? Why can't I just breathe, Robert John? Breathe. So I've got, why can't I? Why wouldn't I? Tuesday, a payday. You have no pay project. Please view the third page. Project page. Do not have any projects. Okay. I'm not using it. So I just use provide in numbers. So the best thing to do is find on the website. Open accounts. That should be fine. Yeah. Yeah, that's okay. I am changing the other workflow, the one below, so that we send an email with a summary. Yeah, just add that to the clinic email and we will have it because of it. Right. The cardinal rule, how many are you storing? Make an image, create an image John Wick carried. Hefty uniformed trailer.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 302,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.17285437300051854
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "It sounds like you're...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 387,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 1.3237996260004365
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 1.3234334669996315
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 1.4954848400002447
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.34724300499965466
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 86,
+                          "price": 0.0000129
+                        },
+                        "input_cache_read": {
+                          "tokens": 3372,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 48,
+                          "price": 0.0000288
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": true,
+                  "original_message": "It sounds like you're having a busy time with various tasks. I'm here to help with any concerns you might have about your pet's health. If you'd like to discuss your pet, please let me know.",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "Right. Let's go to my little.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 387,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.10406151699953625
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "I'm sorry, but I'm having trouble understanding how this relates to your pet's health. My purpose is to help you with your pet's medical concerns and...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 393,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 1.0027150169999004
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 1.0022671520000586
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 1.14995064499999
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.27002912600073614
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 108,
+                          "price": 0.0000162
+                        },
+                        "input_cache_read": {
+                          "tokens": 3367,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 52,
+                          "price": 0.0000312
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": true,
+                  "original_message": "I'm sorry, but I'm having trouble understanding how this relates to your pet's health. My purpose is to help you with your pet's medical concerns and prepare for a vet visit.\n\nAre you still needing assistance with your pet?",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "Hi.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 400,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.12225509199925
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "Hi there! I'm VetAssist, and I'm here to help you with your pet. Please tell me what's going on with them so I can gather the necessary information and help you get them the care they need.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 402,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.8372085900000457
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.8368150520000199
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 0.9641187800007174
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.2491002369997659
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 990,
+                          "price": 0.0001485
+                        },
+                        "input_cache_read": {
+                          "tokens": 2524,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 48,
+                          "price": 0.0000288
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 419,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.12225509199925
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "Are you still there? Please let me know if you'd like to continue.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 420,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.9432800029999271
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.9428536539999186
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 0.9487220229993909
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.16914379300033033
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 197,
+                          "price": 0.000029549999999999997
+                        },
+                        "input_cache_read": {
+                          "tokens": 3366,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 17,
+                          "price": 0.000010199999999999999
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "Hi, I'm here to help you get your pet the care they need. Tell me what's going on? It's really stressful. My dog has been vomiting, his blood, and he's really looking pale and his eyes are red. What should I do?",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 424,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.13581156600048416
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "Oh dear, I understand how incredibly stressful this must...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 447,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 1.358809492000546
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 1.3584385220001423
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 1.4838614310001503
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.4278057479996278
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 267,
+                          "price": 0.00004005
+                        },
+                        "input_cache_read": {
+                          "tokens": 3371,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 80,
+                          "price": 0.000048
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": true,
+                  "original_message": "Oh dear, I understand how incredibly stressful this must be. Vomiting blood, paleness, and red eyes are very serious symptoms for a dog, and your pet needs immediate emergency veterinary care.\n\nTo help me notify the clinic and prepare for your arrival, could you please tell me your name and phone number? Also, what is your dog's name, breed, age, and sex?",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "This is a very stressful situation and I'm here to help. Your dog's symptoms sound serious and require immediate veterinary attention. To help me get your dog the care he needs as quickly as possible, could you please tell me your name and phone number? Also what is your dog's name, breed, age and sex? My name is Robert. My number is 0411 222 333. My dog is a Cavoodle. It is 12 years old and male.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 451,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.17419398699985322
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "Thank you, Robert. I...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 487,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 1.643443328000103
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 1.6430715600008625
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 2.0840805220004768
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.4562147320002623
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": true,
+                  "original_message": "Thank you, Robert. I have your name and phone number as 0411 222 333. Your dog is a twelve-year-old male Cavoodle. What is your dog's name?\n\nThe symptoms you're describing, especially vomiting blood, paleness, and red eyes, are very serious and indicate a critical situation. Your dog needs immediate emergency veterinary care. While I can't offer specific first-aid for these severe symptoms, the most important thing is to get him to a vet as quickly as possible.\n",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "Thank you Robert. I have your name and phone number and your dog is a 12 year old male Cavoodle What is your dogs name? Rodney If I have that, I'll ask a few. Look, I really just want to get to a vet clinic right now what's the closest vet clinic? That's open. I understand you're anxious to get Rodney to a vet To find the closest open vet clinic for you. I'll need your current location. Could you please provide your full street address, suburb and city or postcode? I'm currently at I'm currently at 117 Harcourt Parade, Roseberry, New South Wales, 201A",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 488,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.2318149100001392
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "Thank you, Robert...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 542,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 1.9018237279997265
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 1.9013905680003518
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 1.9109808969997175
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.46782152700052393
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 509,
+                          "price": 0.00007635
+                        },
+                        "input_cache_read": {
+                          "tokens": 3398,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 51,
+                          "price": 0.0000306
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": true,
+                  "original_message": "Thank you, Robert. I have your location as 117 Harcourt Parade, Roseberry, New South Wales, 2018. I'm searching for the closest vet clinic for Rodney right now. Please hold on for a moment.",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "I'm sorry Robert, I wasn't able to find any nearby vet groups using the address you provided. Would you like to try a different location? Or is there anything else I can help you with?",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 543,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.12237392600036401
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": null,
+                  "multivoice_message": null,
+                  "tool_calls": [
+                    {
+                      "type": "webhook",
+                      "request_id": "GoogleMapsGetNearbyVetLocations_0017e4c52c4849ea8f64ffd00d09ca1e",
+                      "tool_name": "GoogleMapsGetNearbyVetLocations",
+                      "params_as_json": "{\"location\": \"117 Harcourt Parade, Roseberry, New South Wales, 2018\"}",
+                      "tool_has_been_called": true,
+                      "tool_details": {
+                        "type": "webhook",
+                        "method": "POST",
+                        "url": "https://wattshackathon.app.n8n.cloud/webhook-test/58525ccd-7d04-4654-b323-0af8814cfb71",
+                        "headers": {},
+                        "path_params": {},
+                        "query_params": {},
+                        "body": "{\"location\": \"117 Harcourt Parade, Roseberry, New South Wales, 2018\"}"
+                      }
+                    }
+                  ],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 554,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.790024715999607
+                      },
+                      "convai_llm_tool_request_generation_latency": {
+                        "elapsed_time": 0.7907251449996693
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": null,
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [
+                    {
+                      "request_id": "GoogleMapsGetNearbyVetLocations_0017e4c52c4849ea8f64ffd00d09ca1e",
+                      "tool_name": "GoogleMapsGetNearbyVetLocations",
+                      "result_value": "Tool execution was abandoned due to user input",
+                      "is_error": true,
+                      "tool_has_been_called": false,
+                      "tool_latency_secs": 0,
+                      "dynamic_variable_updates": [],
+                      "type": "webhook"
+                    }
+                  ],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 555,
+                  "conversation_turn_metrics": null,
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "Can you please play some soothing music for my dog? I'm really, really stressed right now and I need you to play soothing music for me.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 553,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.12614096200013591
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                    "branch_id": null,
+                    "workflow_node_id": null
+                  },
+                  "message": "I...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 567,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.8244341299996449
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.8240389449993017
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 1.045650248000129
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.351780831000724
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 647,
+                          "price": 0.00009705
+                        },
+                        "input_cache_read": {
+                          "tokens": 3379,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 66,
+                          "price": 0.0000396
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": true,
+                  "original_message": "I understand you're feeling very stressed right now, and I wish I could play soothing music for you and Rodney. However, as an AI assistant, I don't have the ability to play audio. My main goal is to help you with Rodney's urgent situation and get him to a vet as quickly as possible.",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "I understand you're feeling very stressed and I wish I could play music for you. However, as an AI veterinary assistant, I don't have the ability to play audio. My main goal is to help you get Rodney the urgent veterinary care he needs. Given Rodney's symptoms, it's very important to get him to a vet as soon as possible. Can you please confirm the address you provided? Or perhaps give me a different location so I can try to find an open vet clinic for you? It's okay. Rodney's made a miraculous recovery.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 567,
+                  "conversation_turn_metrics": null,
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                }
+              ],
+              "metadata": {
+                "start_time_unix_secs": 1765445821,
+                "accepted_time_unix_secs": 1765445821,
+                "call_duration_secs": 600,
+                "cost": 4145,
+                "deletion_settings": {
+                  "deletion_time_unix_secs": null,
+                  "deleted_logs_at_time_unix_secs": null,
+                  "deleted_audio_at_time_unix_secs": null,
+                  "deleted_transcript_at_time_unix_secs": null,
+                  "delete_transcript_and_pii": false,
+                  "delete_audio": false
+                },
+                "feedback": {
+                  "type": null,
+                  "overall_score": null,
+                  "likes": 0,
+                  "dislikes": 0,
+                  "rating": null,
+                  "comment": null
+                },
+                "authorization_method": "public",
+                "charging": {
+                  "dev_discount": false,
+                  "is_burst": false,
+                  "tier": "creator",
+                  "llm_usage": {
+                    "irreversible_generation": {
+                      "model_usage": {
+                        "gemini-2.5-flash": {
+                          "input": {
+                            "tokens": 17596,
+                            "price": 0.0026394000000000005
+                          },
+                          "input_cache_read": {
+                            "tokens": 58743,
+                            "price": 0
+                          },
+                          "input_cache_write": {
+                            "tokens": 0,
+                            "price": 0
+                          },
+                          "output_total": {
+                            "tokens": 1083,
+                            "price": 0.0006498
+                          }
+                        }
+                      }
+                    },
+                    "initiated_generation": {
+                      "model_usage": {
+                        "gemini-2.5-flash": {
+                          "input": {
+                            "tokens": 193535,
+                            "price": 0.029030249999999994
+                          },
+                          "input_cache_read": {
+                            "tokens": 102478,
+                            "price": 0
+                          },
+                          "input_cache_write": {
+                            "tokens": 0,
+                            "price": 0
+                          },
+                          "output_total": {
+                            "tokens": 3570,
+                            "price": 0.0021420000000000002
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "llm_price": 0.031172249999999995,
+                  "llm_charge": 142,
+                  "call_charge": 4003,
+                  "free_minutes_consumed": 0,
+                  "free_llm_dollars_consumed": 0
+                },
+                "phone_call": null,
+                "batch_call": null,
+                "termination_reason": "Conversation has exceeded maximum duration",
+                "error": null,
+                "warnings": [
+                  "Call ended due to maximum call duration limit."
+                ],
+                "main_language": "en",
+                "rag_usage": null,
+                "text_only": false,
+                "features_usage": {
+                  "language_detection": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "transfer_to_agent": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "transfer_to_number": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "multivoice": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "dtmf_tones": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "external_mcp_servers": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "pii_zrm_workspace": false,
+                  "pii_zrm_agent": false,
+                  "tool_dynamic_variable_updates": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "is_livekit": false,
+                  "voicemail_detection": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "workflow": {
+                    "enabled": false,
+                    "tool_node": {
+                      "enabled": false,
+                      "used": false
+                    },
+                    "standalone_agent_node": {
+                      "enabled": false,
+                      "used": false
+                    },
+                    "phone_number_node": {
+                      "enabled": false,
+                      "used": false
+                    },
+                    "end_node": {
+                      "enabled": false,
+                      "used": false
+                    }
+                  },
+                  "agent_testing": {
+                    "enabled": false,
+                    "tests_ran_after_last_modification": false,
+                    "tests_ran_in_last_7_days": false
+                  }
+                },
+                "eleven_assistant": {
+                  "is_eleven_assistant": false
+                },
+                "initiator_id": null,
+                "conversation_initiation_source": "react_sdk",
+                "conversation_initiation_source_version": "0.5.0",
+                "timezone": null,
+                "initiation_trigger": {
+                  "trigger_type": "default"
+                },
+                "async_metadata": null,
+                "whatsapp": null,
+                "agent_created_from": "ui",
+                "agent_last_updated_from": "ui"
+              },
+              "analysis": {
+                "evaluation_criteria_results": {},
+                "data_collection_results": {},
+                "call_successful": "success",
+                "transcript_summary": "The user initially requested a vet in Banksia, but couldn't provide enough location information. The conversation then went off-topic with the user discussing unrelated technical details. The agent redirected the user back to pet health. Later, the user reported their dog, Rodney, was vomiting blood and sought immediate vet care. The user provided their contact information, dog's details, and address. The agent had trouble finding nearby vets and couldn't play music for the user. The user then stated Rodney had recovered.\n",
+                "call_summary_title": "Dog Vomiting Blood: Vet"
+              },
+              "conversation_initiation_client_data": {
+                "conversation_config_override": {
+                  "turn": null,
+                  "tts": {
+                    "voice_id": null,
+                    "stability": null,
+                    "speed": null,
+                    "similarity_boost": null
+                  },
+                  "conversation": {
+                    "text_only": null
+                  },
+                  "agent": {
+                    "first_message": null,
+                    "language": null,
+                    "prompt": null
+                  }
+                },
+                "custom_llm_extra_body": {},
+                "user_id": "y5H6uFV3aBX3vtHITNXEfKfkhxs2",
+                "source_info": {
+                  "source": "react_sdk",
+                  "version": "0.5.0"
+                },
+                "dynamic_variables": {
+                  "system__agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                  "system__agent_turns": 28,
+                  "system__current_agent_turns": 28,
+                  "system__current_subagent_turns": 28,
+                  "system__current_agent_id": "agent_1601kc677myrfg2r4czd30nkctzs",
+                  "system__conversation_id": "conv_3501kc6carm0e3c9qyz1zyh33hze",
+                  "system__call_duration_secs": 600,
+                  "system__time_utc": "2025-12-11T09:47:01.458962+00:00",
+                  "system__time": "Thursday, 09:47 11 December 2025",
+                  "system__timezone": null,
+                  "system__caller_id": null,
+                  "system__called_number": null,
+                  "system__call_sid": null
+                }
+              }
+            }
+          },
+          "webhookUrl": "https://wattshackathon.app.n8n.cloud/webhook-test/0fbb5c3b-21b8-4913-8734-c17d548d6f9a",
+          "executionMode": "test"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Click ‘Execute workflow’ to run": {
+      "main": [
+        []
+      ]
+    },
+    "AI Summary Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Summary Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "$input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "$input": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Summary Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "AI Summary Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {},
+  "versionId": "67757b01-477f-456e-b673-7cd956bbea4d",
+  "meta": {
+    "templateId": "ready-to-run-ai-workflow",
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6fc424aebdfdf19ce3820d876d9a5a046204eec2f0da32a19b847ad7cb642a03"
+  },
+  "id": "Mvuc7GtcsSG3fPQX",
+  "tags": []
+}
